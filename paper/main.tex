@@ -1,0 +1,559 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Lap}{\mathcal{L}}
+\newcommand{\Mp}{\mathcal{M}^{+}}
+\newcommand{\nrm}[1]{\|#1\|_{p,\sigma}}
+\newcommand{\Ces}{Ces\`aro}
+
+\title{A Beta transference principle for Ces\`aro operators of real order:\\
+proof of the Ben Said and Monsalve-L\'opez conjecture,\\
+a phase transition at $n=1/p'$, and the Laplace endpoint}
+\author{YM-283 (Eriksson Lab, lenovo-ym node)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $m>0$ let $C_mf(x)=m x^{-m}\int_0^x f(t)(x-t)^{m-1}\,dt$ be the generalized \Ces{}
+operator and $C_m^{*}f(x)=m\int_x^\infty f(t)t^{-m}(t-x)^{m-1}\,dt$ its adjoint. Ben Said and
+Monsalve-L\'opez determined the norms of the inclusions between the spaces
+$\Lambda^p_m=\{f:\|C_m|f|\|_p<\infty\}$ (and their Copson analogues $\Lambda^{*p}_m$) of
+integer orders in the increasing direction, and in the reverse direction only for $p=2$,
+$p=\infty$, or $(n,k)=(1,1)$. They conjectured the values of all four inclusion norms for
+every $1<p<\infty$ and all real $n,k>0$. We settle the conjecture completely. The two
+forward formulas hold for all real $n,k>0$. The two reverse formulas, namely
+$\|C_nf\|_p^p\le C(n,k,p)\|C_{n+k}f\|_p^p$ with
+$C(n,k,p)=(\frac{n}{n+k})^p\,B((n-1)p+1,p-1)/B((n+k-1)p+1,p-1)$ and its Copson counterpart,
+hold with sharp constants exactly when $n>1/p'$; for $0<n\le 1/p'$ the reverse inclusions
+fail, so the conjecture is true precisely in the range where its constants are finite.
+The constants are never attained. The proof rests on a single identity, a Beta transference
+principle for the kernels $(1-s/x)_+^{m-1}$, combined with a dilation average and
+Minkowski's inequality; it gives at once weighted versions, the case $p=\infty$ for real
+orders, the monotonicity in $m$ of the normalized quantities $\|C_mf\|_p^p/\|C_m\delta_1\|_p^p$,
+and their limit as $m\to\infty$, which is a weighted $L^p$ norm of the Laplace transform of
+$f$. We also point out a misprint in the published form of the third conjectured formula.
+All identities and many instances of the inequalities are verified in exact rational
+arithmetic, in interval arithmetic, at 50 digits, and in Lean~4.
+\end{abstract}
+
+\section{Introduction and results}
+
+Throughout, $\Mp$ is the cone of nonnegative measurable functions on $\R_+=(0,\infty)$,
+$1<p<\infty$, $p'=p/(p-1)$, and $B$ and $\Gamma$ are Euler's Beta and Gamma functions. For
+$m>0$ and $f\in\Mp$ we put
+\[
+  C_mf(x)=\frac{m}{x^m}\int_0^x f(t)(x-t)^{m-1}\,dt,\qquad
+  C_m^{*}f(x)=m\int_x^\infty \frac{f(t)}{t^m}(t-x)^{m-1}\,dt\qquad(x>0),
+\]
+with values in $[0,\infty]$. These are the generalized \Ces{} operator and its adjoint
+\cite{BSML,BHS,AM}. The \Ces{} and Copson function spaces of order $m$ are
+$\Lambda^p_m=\{f:\|C_m|f|\|_p<\infty\}$ and $\Lambda^{*p}_m=\{f:\|C_m^{*}|f|\|_p<\infty\}$
+\cite{AsMa,LM}. Ben Said and Monsalve-L\'opez \cite{BSML} proved that for integers $n,k\ge1$
+the inclusions $\Lambda^p_n\hookrightarrow\Lambda^p_{n+k}$ and
+$\Lambda^{*p}_n\hookrightarrow\Lambda^{*p}_{n+k}$ have norms $B(n+1/p',k)/B(n+1,k)$ and
+$B(n+1/p,k)/B(n+1,k)$. For the reverse inclusions they found the norms for $p=2$, for
+$p=\infty$, and for $(n,k)=(1,1)$ (their Theorems 2.2 to 2.5), and their final table leaves
+all other entries open. They defined
+\begin{equation}\label{eq:CC}
+  C(n,k,p)=\Big(\frac{n}{n+k}\Big)^{p}\frac{B((n-1)p+1,\,p-1)}{B((n+k-1)p+1,\,p-1)},\qquad
+  C^{*}(n,k,p)=\Big(\frac{n}{n+k}\Big)^{p}\frac{p(n+k-1)+1}{p(n-1)+1},
+\end{equation}
+and stated the following.
+
+\begin{conjecture}[{\cite[Section 5]{BSML}}]\label{conj}
+Let $1<p<\infty$ and let $n,k>0$ be real. Then
+$\|i\|_{\Lambda^p_n\to\Lambda^p_{n+k}}=B(n+\frac1{p'},k)/B(n+1,k)$,
+$\|i\|_{\Lambda^{*p}_n\to\Lambda^{*p}_{n+k}}=B(n+\frac1p,k)/B(n+1,k)$,
+$\|i\|^p_{\Lambda^p_{n+k}\to\Lambda^p_n}=C(n,k,p)$ and
+$\|i\|^p_{\Lambda^{*p}_{n+k}\to\Lambda^{*p}_n}=C^{*}(n,k,p)$.
+\end{conjecture}
+
+(In \cite{BSML} the last two norms appear without the exponent $p$; as in Theorems 2.2 to 2.5
+there, the constants are the $p$th powers of the norms. See Remark \ref{rem:misprint} for the
+form of the third constant.) Our main result settles Conjecture \ref{conj}.
+
+\begin{corollary}[Resolution of Conjecture \ref{conj}]\label{cor:main}
+Let $1<p<\infty$ and $n,k>0$.
+\begin{enumerate}
+\item The first two formulas of Conjecture \ref{conj} hold for all $n,k>0$.
+\item If $n>1/p'$, the last two formulas hold. Moreover, for every $f\in\Mp$ with
+$0<\|C_{n+k}f\|_p<\infty$ (respectively $0<\|C^{*}_{n+k}f\|_p<\infty$) the corresponding
+inequality is strict, so the norms are not attained.
+\item If $0<n\le 1/p'$, then $\Lambda^p_{n+k}\not\subset\Lambda^p_n$ and
+$\Lambda^{*p}_{n+k}\not\subset\Lambda^{*p}_n$; the ratios
+$\|C_nf\|_p/\|C_{n+k}f\|_p$ and $\|C^{*}_nf\|_p/\|C^{*}_{n+k}f\|_p$ are unbounded. In this range
+$(n-1)p+1\le0$, so the right hand sides of the last two formulas are undefined or
+nonpositive.
+\end{enumerate}
+\end{corollary}
+
+Corollary \ref{cor:main} follows from Theorems \ref{thm:forward}, \ref{thm:reverse} and
+\ref{thm:copson} below, which we state in a weighted form. For $\sigma\in\R$ we write
+\[
+  \nrm{g}=\Big(\int_0^\infty |g(x)|^p x^{-\sigma}\,dx\Big)^{1/p},\qquad b=p-1+\sigma,
+\]
+and we always assume $b>0$. The unweighted case is $\sigma=0$, $b=p-1$. For $m>0$ with
+$(m-1)p+1>0$ and for $b>0$ put
+\begin{equation}\label{eq:constants}
+  C_b(n,k,p)=\Big(\frac{n}{n+k}\Big)^{p}\frac{B((n-1)p+1,\,b)}{B((n+k-1)p+1,\,b)},\qquad
+  F_b(n,k,p)=\frac{B(n+b/p,\,k)}{B(n+1,\,k)}.
+\end{equation}
+Thus $C(n,k,p)=C_{p-1}(n,k,p)$, and since $B(a,1)=1/a$, $C^{*}(n,k,p)=C_1(n,k,p)$.
+
+\begin{theorem}[Forward inclusions]\label{thm:forward}
+Let $1<p<\infty$, $b>0$ and $n,k>0$. For every $f\in\Mp$,
+\begin{equation}\label{eq:forward}
+  \nrm{C_{n+k}f}\le F_b(n,k,p)\,\nrm{C_nf},
+\end{equation}
+and the constant is sharp.
+\end{theorem}
+
+\begin{theorem}[Reverse \Ces{} inclusions]\label{thm:reverse}
+Let $1<p<\infty$, $b>0$ and $k>0$.
+\begin{enumerate}
+\item If $n>1/p'$, then for every $f\in\Mp$
+\begin{equation}\label{eq:reverse}
+  \nrm{C_nf}^p\le C_b(n,k,p)\,\nrm{C_{n+k}f}^p .
+\end{equation}
+The constant is sharp, and the inequality is strict whenever $0<\nrm{C_{n+k}f}<\infty$.
+\item If $0<n\le1/p'$, then
+$\sup\{\nrm{C_nf}/\nrm{C_{n+k}f}:\ f\in\Mp,\ 0<\nrm{C_{n+k}f}<\infty\}=\infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Copson inclusions]\label{thm:copson}
+Let $1<p<\infty$ and $n,k>0$. For every $f\in\Mp$,
+$\|C^{*}_{n+k}f\|_p\le F_1(n,k,p)\|C^{*}_nf\|_p$ with $F_1(n,k,p)=B(n+\frac1p,k)/B(n+1,k)$
+sharp. If $n>1/p'$, then $\|C^{*}_nf\|_p^p\le C^{*}(n,k,p)\|C^{*}_{n+k}f\|_p^p$ with a sharp
+constant, strict whenever $0<\|C^{*}_{n+k}f\|_p<\infty$. If $0<n\le1/p'$, the ratio
+$\|C^{*}_nf\|_p/\|C^{*}_{n+k}f\|_p$ is unbounded.
+\end{theorem}
+
+\begin{remark}[The printed third formula]\label{rem:misprint}
+In \cite[Section 5]{BSML} the third formula of the conjecture is printed with
+$B(p(n-1)+1,1)/B(p(n+k-1)+1,1)$ in place of the quotient of Beta functions with second
+argument $p-1$ appearing in $C(n,k,p)$. Since $B(a,1)=1/a$, the printed expression equals
+$C^{*}(n,k,p)$. It agrees with $C(n,k,p)$ for $p=2$ only: for $(n,k,p)=(1,1,3)$ it gives
+$1/2$, whereas Theorem 2.4 of \cite{BSML} (and \eqref{eq:CC}) give $C(1,1,3)=5/4$. Since
+$C(n,k,p)$ is attained in the limit by $f_\varepsilon=\varepsilon^{-1}1_{[1,1+\varepsilon]}$
+(Section \ref{sec:reverse}), the printed expression is not a valid constant for any $p>2$; for
+$1<p<2$ it is valid but not sharp. The table of \cite[Section 5]{BSML} uses the correct
+constant $C(n,k,p)$, and this is the form proved here.
+\end{remark}
+
+The next result describes the dependence on the order. Let $\Lap f$ be the Laplace
+transform of $f$, and for $m>1/p'$ put
+\[
+  L_b(f)=\int_0^\infty\mu^{b-1}\Lap f(\mu)^p\,d\mu,\qquad
+  N_m(f)=\frac{\nrm{C_mf}^p}{m^pB((m-1)p+1,b)} .
+\]
+The normalization is chosen so that $N_m(\delta_1)=1$, where
+$C_m\delta_1(x)=mx^{-m}(x-1)_+^{m-1}$.
+
+\begin{theorem}[Monotonicity and the Laplace endpoint]\label{thm:laplace}
+Let $1<p<\infty$, $b>0$ and $f\in\Mp$.
+\begin{enumerate}
+\item For every $n>0$, $\big(\Gamma(n+1)/\Gamma(n+b/p)\big)^pL_b(f)\le\nrm{C_nf}^p$.
+\item For every $n>1/p'$, with $\alpha=(n-1)p+1$,
+$\nrm{C_nf}^p\le n^p\,\Gamma(\alpha)\,p^{b}\,\Gamma(\alpha+b)^{-1}L_b(f)$, and this constant
+is sharp.
+\item The function $m\mapsto N_m(f)$ is nondecreasing on $(1/p',\infty)$ and
+$\lim_{m\to\infty}N_m(f)=N_\infty(f):=p^{b}\Gamma(b)^{-1}L_b(f)$ in $[0,\infty]$.
+\end{enumerate}
+\end{theorem}
+
+Part 3 says that the reverse inequalities \eqref{eq:reverse} form a monotone chain whose
+endpoint is the Laplace transform; part 2 is the inequality $N_n\le N_\infty$. Finally, the
+method also gives the case $p=\infty$ for real orders, where the threshold $1/p'$ becomes $1$.
+
+\begin{theorem}[The case $p=\infty$]\label{thm:infty}
+Let $n,k>0$ and put $L(n,k)=\dfrac{(n-1)^{n-1}(n+k)^{n+k-1}}{n^{n-1}(n+k-1)^{n+k-1}}$, with
+$0^0=1$. If $n\ge1$, then $\|C_nf\|_\infty\le L(n,k)\|C_{n+k}f\|_\infty$ for all $f\in\Mp$,
+with a sharp constant. If $0<n<1$, the ratio $\|C_nf\|_\infty/\|C_{n+k}f\|_\infty$ is
+unbounded. Moreover $L(n,k)=\lim_{p\to\infty}C(n,k,p)^{1/p}$.
+\end{theorem}
+
+For integer $n,k$ the value $L(n,k)$ is \cite[Theorem 2.2]{BSML}.
+
+\paragraph{Method.} The proofs in \cite{BSML} rest on the recursion between $C_m$ and
+$C_{m+1}$, which is tied to integer orders, and on explicit computations that close only for
+$p=2$ or $(n,k)=(1,1)$. Our approach avoids recursions. Writing $C_mf(x)=(m/x)\Theta_mf(x)$
+with $\Theta_mf(x)=\int_0^x f(s)(1-s/x)^{m-1}ds$, the key observation (Lemma \ref{lem:beta}) is
+that averaging the kernel of order $n$, raised to the power $p$, over dilations distributed
+according to the Beta law $\mathrm{Beta}((n-1)p+1,kp)$ produces exactly the $p$th power of
+the kernel of order $n+k$. Minkowski's inequality then compares a dilation average of $C_n f$
+with $C_{n+k}f$, and the dilation invariance of the weighted norms turns this into
+\eqref{eq:reverse} with the constant $C_b$. The same identity with the Beta law
+$\mathrm{Beta}(n,k)$, now without powers, expresses $\Theta_{n+k}$ as an average of dilates
+of $\Theta_n$ and gives \eqref{eq:forward}. Replacing Beta laws by Gamma laws gives
+Theorem \ref{thm:laplace}.
+
+\section{Three lemmas}
+
+\begin{lemma}[Beta transference]\label{lem:beta}
+Let $\alpha,\kappa>0$ and $u\ge0$. Then
+\begin{equation}\label{eq:beta}
+  \int_0^1\Big(1-\frac uv\Big)_+^{\alpha-1}v^{\alpha-1}(1-v)^{\kappa-1}\,dv
+  =B(\alpha,\kappa)\,(1-u)_+^{\alpha+\kappa-1},
+\end{equation}
+where $(t)_+^{\gamma}$ means $t^{\gamma}$ for $t>0$ and $0$ for $t\le0$. Likewise, for
+$\alpha>0$ and $u\ge0$,
+\begin{equation}\label{eq:gamma}
+  \frac1{\Gamma(\alpha)}\int_0^\infty\Big(1-\frac ug\Big)_+^{\alpha-1}g^{\alpha-1}e^{-g}\,dg=e^{-u}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $u\ge1$ both sides of \eqref{eq:beta} vanish. If $0\le u<1$, the integrand vanishes for
+$v\le u$, and for $v>u$ we have $(1-u/v)^{\alpha-1}v^{\alpha-1}=(v-u)^{\alpha-1}$. The
+substitution $v=u+(1-u)w$ gives $v-u=(1-u)w$, $1-v=(1-u)(1-w)$ and $dv=(1-u)\,dw$, so the
+left side equals $(1-u)^{\alpha+\kappa-1}\int_0^1w^{\alpha-1}(1-w)^{\kappa-1}dw$. For
+\eqref{eq:gamma}, the integrand is $(g-u)^{\alpha-1}e^{-g}$ for $g>u$, and $g=u+h$ gives
+$e^{-u}\Gamma(\alpha)^{-1}\int_0^\infty h^{\alpha-1}e^{-h}dh=e^{-u}$.
+\end{proof}
+
+\begin{lemma}[Dilations]\label{lem:dil}
+Let $b>0$, $h\in\Mp$ and $\lambda>0$. Then $\nrm{h(\lambda\,\cdot)}^p=\lambda^{\sigma-1}\nrm{h}^p$
+and
+\[
+  \int_0^\infty x^{-\sigma-p}h(\lambda x)^p\,dx=\lambda^{b}\int_0^\infty x^{-\sigma-p}h(x)^p\,dx .
+\] For $s>0$ and $m>0$, with
+$C_m\delta_s(x)=mx^{-m}(x-s)_+^{m-1}$, we have $C_m\delta_s(x)=s^{-1}C_m\delta_1(x/s)$ and,
+if $(m-1)p+1>0$,
+\begin{equation}\label{eq:atom}
+  \nrm{C_m\delta_s}^p=s^{-b}\,m^p\,B((m-1)p+1,\,b).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The first two identities follow from $x\mapsto x/\lambda$, since $-\sigma-p+1=-b$. The
+scaling of $C_m\delta_s$ is immediate, and then
+$\nrm{C_m\delta_s}^p=s^{-p}s^{1-\sigma}\nrm{C_m\delta_1}^p=s^{-b}\nrm{C_m\delta_1}^p$. Finally
+$\nrm{C_m\delta_1}^p=m^p\int_1^\infty x^{-\sigma-mp}(x-1)^{(m-1)p}dx$, and $x=1/t$ turns this
+into $m^p\int_0^1t^{b-1}(1-t)^{(m-1)p}dt=m^pB(b,(m-1)p+1)$.
+\end{proof}
+
+We use Minkowski's integral inequality together with its equality case; for completeness we
+include the short proof of the part we need (compare \cite[Theorem 2.4]{LL}).
+
+\begin{lemma}[Minkowski]\label{lem:mink}
+Let $(X,\xi)$ and $(Y,\nu)$ be $\sigma$-finite measure spaces, $1<p<\infty$, and let
+$F\ge0$ be measurable on $X\times Y$. Put $G(y)=\int_XF(x,y)\,d\xi(x)$ and
+$A=\int_X\|F(x,\cdot)\|_{L^p(\nu)}\,d\xi(x)$. Then $\|G\|_{L^p(\nu)}\le A$. If
+$0<\|G\|_{L^p(\nu)}=A<\infty$, then there is a measurable $c\ge0$ on $X$ such that
+$F(x,y)=c(x)G(y)$ for $\xi\otimes\nu$ almost every $(x,y)$.
+\end{lemma}
+
+\begin{proof}
+The inequality is classical \cite{HLP,LL}. Assume $0<\|G\|_p=A<\infty$. By Tonelli and
+H\"older,
+\[
+  \|G\|_p^p=\int_X\int_YF(x,y)G(y)^{p-1}\,d\nu(y)\,d\xi(x)
+  \le\int_X\|F(x,\cdot)\|_p\,\|G\|_p^{p-1}\,d\xi(x)=A\,\|G\|_p^{p-1}.
+\]
+Equality forces equality in H\"older's inequality for $\xi$ almost every $x$, which for
+$1<p<\infty$ and $\|G\|_p\in(0,\infty)$ means that $F(x,\cdot)^p$ and $G^p$ are proportional
+$\nu$ almost everywhere. Thus $F(x,y)=c(x)G(y)$ with
+$c(x)=\|F(x,\cdot)\|_p/\|G\|_p$, which is measurable by Tonelli.
+\end{proof}
+
+\section{The forward inclusions}\label{sec:forward}
+
+\begin{proof}[Proof of Theorem \ref{thm:forward}]
+Let $U$ be a random variable with law $\mathrm{Beta}(n,k)$. Applying \eqref{eq:beta} with
+$\alpha=n$, $\kappa=k$ and $u=s/x$, and Tonelli's theorem,
+\begin{equation}\label{eq:subord}
+  \E\big[\Theta_nf(xU)\big]=\int_0^\infty f(s)\,\E\Big[\Big(1-\frac{s}{xU}\Big)_+^{n-1}\Big]ds
+  =\int_0^\infty f(s)\Big(1-\frac sx\Big)_+^{n+k-1}ds=\Theta_{n+k}f(x).
+\end{equation}
+Since $\Theta_nf(xU)=\frac{xU}{n}C_nf(xU)$, this reads
+$C_{n+k}f(x)=\frac{n+k}{n}\E[U\,C_nf(xU)]$. By Lemma \ref{lem:mink} (with $X$ the
+probability space of $U$) and Lemma \ref{lem:dil},
+\[
+  \nrm{C_{n+k}f}\le\frac{n+k}{n}\,\E\big[U\,\nrm{C_nf(U\,\cdot)}\big]
+  =\frac{n+k}{n}\,\E\big[U^{b/p}\big]\,\nrm{C_nf},
+\]
+because $1+(\sigma-1)/p=b/p$. Finally
+$\frac{n+k}{n}\E[U^{b/p}]=\frac{n+k}{n}\frac{B(n+b/p,k)}{B(n,k)}=F_b(n,k,p)$, using
+$B(n+1,k)=\frac{n}{n+k}B(n,k)$.
+
+For sharpness let $\gamma_0=(1-\sigma)/p$, so that $1-\gamma_0=b/p>0$, and for small
+$\delta>0$ let $\gamma=\gamma_0+\delta<1$ and $f(t)=t^{-\gamma}1_{[1,\infty)}(t)$. For $x>1$,
+the substitution $t=x\tau$ gives
+$C_mf(x)=x^{-\gamma}\big(mB(1-\gamma,m)-E_m(x)\big)$ with
+$E_m(x)=m\int_0^{1/x}\tau^{-\gamma}(1-\tau)^{m-1}d\tau$, and $C_mf=0$ on $(0,1]$. For
+$x\ge2$ we have $0\le E_m(x)\le c\,x^{\gamma-1}$ with $c$ independent of $\delta$, and
+$E_m\le mB(1-\gamma,m)$ always. Since $|a^p-(a-e)^p|\le pa^{p-1}e$ for $0\le e\le a$, and
+$\int_1^\infty x^{-\sigma-\gamma p}dx=1/(p\delta)$, we get
+\[
+  \nrm{C_mf}^p=\frac{(mB(1-\gamma,m))^p}{p\delta}+O(1)\qquad(\delta\to0),
+\]
+because $\int_2^\infty x^{-\sigma-\gamma p}x^{\gamma-1}dx\le\int_2^\infty
+x^{-1-(1-\gamma)}dx$ stays bounded. Hence
+$\nrm{C_{n+k}f}/\nrm{C_nf}\to(n+k)B(b/p,n+k)/(nB(b/p,n))$, and a direct computation with
+Gamma functions shows that this equals $F_b(n,k,p)$.
+\end{proof}
+
+\section{The reverse inclusions}\label{sec:reverse}
+
+\begin{proof}[Proof of Theorem \ref{thm:reverse}, part 1]
+Let $n>1/p'$, so that $\alpha=(n-1)p+1>0$, and put $\kappa=kp$. Let $V$ have law
+$\mathrm{Beta}(\alpha,\kappa)$, with density $\nu(v)=v^{\alpha-1}(1-v)^{\kappa-1}/B(\alpha,\kappa)$
+on $(0,1)$.
+
+\emph{Step 1 (Minkowski step).} Fix $y>0$. We have
+$\Theta_nf(vy)=\int_0^\infty f(s)(1-\frac{s}{vy})_+^{n-1}ds$. By Lemma \ref{lem:mink} in
+$L^p(\nu)$ and then \eqref{eq:beta} with $u=s/y$ (note $(n-1)p=\alpha-1$ and
+$\alpha+\kappa-1=(n+k-1)p$),
+\begin{equation}\label{eq:step1}
+  \Big(\E\big[\Theta_nf(Vy)^p\big]\Big)^{1/p}
+  \le\int_0^\infty f(s)\Big(\E\Big[\Big(1-\frac{s}{yV}\Big)_+^{\alpha-1}\Big]\Big)^{1/p}ds
+  =\int_0^\infty f(s)\Big(1-\frac sy\Big)_+^{n+k-1}ds=\Theta_{n+k}f(y).
+\end{equation}
+
+\emph{Step 2 (dilation average).} Put $I=\int_0^\infty x^{-\sigma-p}\Theta_nf(x)^p\,dx$ and
+$J=\int_0^\infty y^{-\sigma-p}\Theta_{n+k}f(y)^p\,dy$, so that $\nrm{C_nf}^p=n^pI$ and
+$\nrm{C_{n+k}f}^p=(n+k)^pJ$. By Lemma \ref{lem:dil}, for every $v\in(0,1)$,
+$v^{b}I=\int_0^\infty y^{-\sigma-p}\Theta_nf(vy)^p\,dy$. Integrating against $\nu$ and using
+Tonelli and \eqref{eq:step1},
+\begin{equation}\label{eq:avg}
+  \E[V^{b}]\,I=\int_0^\infty y^{-\sigma-p}\,\E\big[\Theta_nf(Vy)^p\big]\,dy\le J .
+\end{equation}
+All quantities lie in $[0,\infty]$, so no finiteness assumption is needed. Since
+$\E[V^b]=B(\alpha+b,\kappa)/B(\alpha,\kappa)$,
+\[
+  \nrm{C_nf}^p\le\Big(\frac{n}{n+k}\Big)^p\frac{B(\alpha,\kappa)}{B(\alpha+b,\kappa)}\,
+  \nrm{C_{n+k}f}^p,
+\]
+and $\frac{B(\alpha,\kappa)}{B(\alpha+b,\kappa)}=\frac{\Gamma(\alpha)\Gamma(\alpha+b+\kappa)}
+{\Gamma(\alpha+\kappa)\Gamma(\alpha+b)}=\frac{B(\alpha,b)}{B(\alpha+\kappa,b)}$. This is
+\eqref{eq:reverse}, since $\alpha+\kappa=(n+k-1)p+1$.
+
+\emph{Sharpness.} Let $f_\varepsilon=\varepsilon^{-1}1_{[1,1+\varepsilon]}$. For $x\ne1$,
+$C_nf_\varepsilon(x)\to C_n\delta_1(x)$ as $\varepsilon\to0$, so by Fatou's lemma and
+\eqref{eq:atom}, $\liminf_{\varepsilon\to0}\nrm{C_nf_\varepsilon}^p\ge n^pB(\alpha,b)$. On the
+other hand $C_{n+k}f_\varepsilon=\int_0^1C_{n+k}\delta_{1+\varepsilon\theta}\,d\theta$, so by
+Minkowski's inequality and \eqref{eq:atom},
+$\nrm{C_{n+k}f_\varepsilon}^p\le\sup_{0\le\theta\le1}(1+\varepsilon\theta)^{-b}(n+k)^p
+B(\alpha+\kappa,b)\le(n+k)^pB(\alpha+\kappa,b)$. Hence
+$\liminf_{\varepsilon\to0}\nrm{C_nf_\varepsilon}^p/\nrm{C_{n+k}f_\varepsilon}^p\ge C_b(n,k,p)$.
+
+\emph{Strictness.} Let $0<\nrm{C_{n+k}f}<\infty$, that is $0<J<\infty$, and suppose that
+equality holds in \eqref{eq:reverse}. Then equality holds in \eqref{eq:avg}, and since the
+integrands are ordered by \eqref{eq:step1}, $\E[\Theta_nf(Vy)^p]=\Theta_{n+k}f(y)^p$ for almost
+every $y$. As $0<J<\infty$, we may fix such a $y$ with $0<\Theta_{n+k}f(y)<\infty$. Then
+equality holds in the Minkowski inequality of \eqref{eq:step1} with
+$F(s,v)=f(s)(1-\frac{s}{vy})_+^{n-1}$ and $G(v)=\Theta_nf(vy)$, and $0<\|G\|_{L^p(\nu)}<\infty$.
+By Lemma \ref{lem:mink}, $F(s,v)=c(s)G(v)$ for almost every $(s,v)\in\R_+\times(0,1)$. Let
+$S=\{s\in(0,y):f(s)>0\}$; then $|S|>0$ because $\Theta_{n+k}f(y)>0$. Choose $0<\tau<t<y$ with
+$|S\cap(0,\tau)|>0$ and $|S\cap(t,y)|>0$. For $s\in S$ and $v\in(s/y,1)$ we have $F(s,v)>0$;
+hence $c>0$ almost everywhere on $S$, and (using $s\in S\cap(0,\tau)$) $G>0$ almost
+everywhere on $(\tau/y,1)$. But for $s\in S\cap(t,y)$ and $v\in(\tau/y,t/y)$ we have
+$vy<t<s$, so $F(s,v)=0$ while $c(s)G(v)>0$, on a set of positive measure. This contradiction
+proves strictness.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:reverse}, part 2]
+Let $0<n\le1/p'$; in particular $n<1$. Let $0<\varepsilon\le\frac12$, $f_\varepsilon$ as
+above, and for $m>0$ put $H_m(\varepsilon)=\int_\varepsilon^1z^{(m-1)p}dz$. Write $x=1+z$.
+Then $C_mf_\varepsilon(x)=x^{-m}z^m/\varepsilon$ for $0<z<\varepsilon$ and
+$C_mf_\varepsilon(x)=x^{-m}(z^m-(z-\varepsilon)^m)/\varepsilon$ for $z\ge\varepsilon$. We
+claim that there are constants $0<c_1\le c_2$, depending on $m,p,\sigma$ but not on
+$\varepsilon$, such that
+\begin{equation}\label{eq:Hm}
+  \nrm{C_mf_\varepsilon}^p\ge c_1H_m(\varepsilon)\ \text{ if }m<1,\qquad
+  \nrm{C_mf_\varepsilon}^p\le c_2\big(1+H_m(\varepsilon)\big)\ \text{ for all }m>0 .
+\end{equation}
+If $m<1$, the function $z\mapsto z^m$ is concave, so $(z^m-(z-\varepsilon)^m)/\varepsilon\ge
+mz^{m-1}$ for $z\ge\varepsilon$; with $x^{-m-\sigma/p}$ bounded below on $[1,2]$ this gives the
+lower bound. For the upper bound with $m<1$: on $0<z<2\varepsilon$ we have
+$C_mf_\varepsilon\le 2\varepsilon^{m-1}$, contributing at most a constant times
+$\varepsilon^{(m-1)p+1}\le 2^{-(m-1)p}\int_\varepsilon^{2\varepsilon}z^{(m-1)p}dz\le
+2^{-(m-1)p}H_m(\varepsilon)$; on $2\varepsilon\le z\le1$ the mean value theorem gives
+$C_mf_\varepsilon\le m(z-\varepsilon)^{m-1}\le m2^{1-m}z^{m-1}$, contributing at most a
+constant times $H_m(\varepsilon)$; and for $x\ge2$ we have $x-1-\varepsilon\ge x/4$, so
+$C_mf_\varepsilon(x)\le m4^{1-m}x^{-1}$, contributing at most a constant since
+$\sigma+p>1$. If $m\ge1$, then $C_mf_\varepsilon(x)\le\sup_{t<x}mx^{-m}(x-t)^{m-1}\le m/x$ on
+$(1,\infty)$, and $\nrm{C_mf_\varepsilon}^p$ is bounded.
+
+Now $H_m(\varepsilon)$ is bounded if $m>1/p'$, equals $\log(1/\varepsilon)$ if $m=1/p'$, and
+is at least a constant times $\varepsilon^{(m-1)p+1}$ (a negative power) if $m<1/p'$, with the
+reverse bound in that case as well. By \eqref{eq:Hm} the ratio
+$\nrm{C_nf_\varepsilon}^p/\nrm{C_{n+k}f_\varepsilon}^p$ is at least a constant times
+$H_n(\varepsilon)$ if $n+k>1/p'$, times $\varepsilon^{(n-1)p+1}/(1+\log(1/\varepsilon))$ if
+$n+k=1/p'$, and times $\varepsilon^{(n-1)p+1-(n+k-1)p-1}=\varepsilon^{-kp}$ if $n+k<1/p'$. In
+each case it tends to $\infty$ as $\varepsilon\to0$, while
+$0<\nrm{C_{n+k}f_\varepsilon}<\infty$ for each $\varepsilon$.
+\end{proof}
+
+\begin{remark}
+The spaces $\Lambda^p_m$ are Banach function spaces: the norm $\|C_m|f|\|_p$ is a lattice
+norm with the Fatou property, by monotone convergence, so the spaces are complete
+\cite[Theorem I.1.6]{BS}. If $\Lambda^p_{n+k}\subset\Lambda^p_n$ held as sets, the inclusion
+would be bounded by the closed graph theorem (norm convergence in either space implies
+convergence in measure on compact subsets of $\R_+$ along a subsequence). Hence part 2 gives
+$\Lambda^p_{n+k}\not\subset\Lambda^p_n$ for $0<n\le1/p'$, and likewise for the Copson spaces.
+\end{remark}
+
+\begin{proof}[Proof of Theorem \ref{thm:copson}]
+For $f\in\Mp$ let $g(u)=f(1/u)/u$; the map $f\mapsto g$ is a bijection of $\Mp$. With
+$x=1/y$ and $t=1/u$,
+\[
+  C^{*}_mf(1/y)=m\int_0^y f(1/u)\,u^{m}\Big(\frac1u-\frac1y\Big)^{m-1}\frac{du}{u^2}
+  =m\,y^{1-m}\int_0^y g(u)(y-u)^{m-1}du=y\,C_mg(y).
+\]
+Hence $\|C^{*}_mf\|_p^p=\int_0^\infty C^{*}_mf(1/y)^py^{-2}dy=\int_0^\infty
+y^{p-2}C_mg(y)^p\,dy=\nrm{C_mg}^p$ with $\sigma=2-p$, that is $b=1$. Theorems
+\ref{thm:forward} and \ref{thm:reverse} with $b=1$ give the claims, since
+$F_1(n,k,p)=B(n+\frac1p,k)/B(n+1,k)$ and $C_1(n,k,p)=C^{*}(n,k,p)$.
+\end{proof}
+
+\section{\texorpdfstring{Monotonicity, the Laplace endpoint, and $p=\infty$}{Monotonicity, the Laplace endpoint, and p = infinity}}\label{sec:laplace}
+
+\begin{proof}[Proof of Theorem \ref{thm:laplace}]
+\emph{Part 1.} Let $G'$ have law $\mathrm{Gamma}(n,1)$. By \eqref{eq:gamma} with $\alpha=n$ and
+$u=\mu s$, and Tonelli, $\Lap f(\mu)=\E[\Theta_nf(G'/\mu)]=\E[\frac{G'}{n\mu}C_nf(G'/\mu)]$.
+Minkowski's inequality in $L^p(\mu^{b-1}d\mu)$ and the substitution $x=g/\mu$, which gives
+$\int_0^\infty\mu^{b-1-p}C_nf(g/\mu)^pd\mu=g^{b-p}\nrm{C_nf}^p$, yield
+$L_b(f)^{1/p}\le n^{-1}\E[G'^{\,b/p}]\nrm{C_nf}=\frac{\Gamma(n+b/p)}{\Gamma(n+1)}\nrm{C_nf}$.
+
+\emph{Part 2.} Let $n>1/p'$, $\alpha=(n-1)p+1$, and let $G$ have law $\mathrm{Gamma}(\alpha,1)$.
+Exactly as in \eqref{eq:step1}, but with \eqref{eq:gamma} in place of \eqref{eq:beta}, for every
+$\lambda>0$
+\[
+  \big(\E[\Theta_nf(G/\lambda)^p]\big)^{1/p}\le\int_0^\infty f(s)\,
+  \big(\E[(1-\lambda s/G)_+^{\alpha-1}]\big)^{1/p}ds=\int_0^\infty f(s)e^{-\lambda s/p}ds
+  =\Lap f(\lambda/p).
+\]
+For $g>0$ the substitution $x=g/\lambda$ gives
+$\int_0^\infty\lambda^{b-1}\Theta_nf(g/\lambda)^pd\lambda=g^{b}I$, with $I$ as in Section
+\ref{sec:reverse}. Integrating against the law of $G$,
+\[
+  \frac{\Gamma(\alpha+b)}{\Gamma(\alpha)}\,I=\int_0^\infty\lambda^{b-1}\E[\Theta_nf(G/\lambda)^p]
+  \,d\lambda\le\int_0^\infty\lambda^{b-1}\Lap f(\lambda/p)^pd\lambda=p^{b}L_b(f),
+\]
+and $\nrm{C_nf}^p=n^pI$. For sharpness, $\Lap f_\varepsilon(\mu)\le e^{-\mu}$ and
+$\Lap f_\varepsilon\to e^{-\mu}$, so $L_b(f_\varepsilon)\to\Gamma(b)p^{-b}$ by dominated
+convergence, while $\liminf\nrm{C_nf_\varepsilon}^p\ge n^pB(\alpha,b)$ as in Section
+\ref{sec:reverse}; the ratio tends to $n^pB(\alpha,b)p^b/\Gamma(b)=n^p\Gamma(\alpha)p^b/\Gamma(\alpha+b)$.
+
+\emph{Part 3.} By \eqref{eq:reverse}, for $1/p'<n<m$,
+$\nrm{C_nf}^p\le\frac{n^pB((n-1)p+1,b)}{m^pB((m-1)p+1,b)}\nrm{C_mf}^p$, that is
+$N_n(f)\le N_m(f)$. Part 2 divided by $n^pB(\alpha,b)=n^p\Gamma(\alpha)\Gamma(b)/\Gamma(\alpha+b)$
+is $N_n(f)\le N_\infty(f)$. Conversely, the substitution $x=m/\mu$ gives
+\[
+  N_m(f)=\frac{m^{-b}}{B((m-1)p+1,b)}\int_0^\infty\mu^{b-1}\,\Theta_mf(m/\mu)^p\,d\mu,
+  \qquad \Theta_mf(m/\mu)=\int_0^\infty f(s)\Big(1-\frac{\mu s}{m}\Big)_+^{m-1}ds .
+\]
+As $m\to\infty$, $(1-\mu s/m)_+^{m-1}\to e^{-\mu s}$, so $\liminf_m\Theta_mf(m/\mu)\ge\Lap
+f(\mu)$ by Fatou's lemma, and $m^{-b}/B((m-1)p+1,b)\to p^b/\Gamma(b)$ because
+$B(a,b)\sim\Gamma(b)a^{-b}$ as $a\to\infty$. A second application of Fatou's lemma gives
+$\liminf_mN_m(f)\ge N_\infty(f)$, which together with monotonicity and $N_m\le N_\infty$
+proves part 3.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:infty}]
+\emph{The limit.} By Stirling's formula,
+$\frac1p\log B(ap+1,p-1)\to a\log a-(a+1)\log(a+1)$ as $p\to\infty$, for every $a\ge0$. With
+$a=n-1$ and $a=n+k-1$ this gives
+$C(n,k,p)^{1/p}\to\frac{n}{n+k}\cdot\frac{(n-1)^{n-1}(n+k)^{n+k}}{n^n(n+k-1)^{n+k-1}}=L(n,k)$.
+
+\emph{Upper bound for $n\ge1$.} Then $n>1/p'$ for every $p>1$. First let $f$ be bounded with
+compact support in $\R_+$. Then $C_nf$ and $C_{n+k}f$ are bounded and $O(1/x)$ at infinity,
+hence lie in $L^{q}$ for all $q\in(1,\infty]$, and $\|h\|_p\to\|h\|_\infty$ as $p\to\infty$ for
+such $h$. Letting $p\to\infty$ in \eqref{eq:reverse} with $\sigma=0$ gives
+$\|C_nf\|_\infty\le L(n,k)\|C_{n+k}f\|_\infty$. For general $f\in\Mp$ apply this to
+$f_j=\min(f,j)1_{[1/j,j]}$ and use monotone convergence: $C_mf_j\uparrow C_mf$ pointwise, so
+$\|C_mf_j\|_\infty\uparrow\|C_mf\|_\infty$.
+
+\emph{Sharpness for $n\ge1$.} For $m\ge1$, $\|C_m\delta_1\|_\infty=m\sup_{x>1}x^{-m}(x-1)^{m-1}
+=((m-1)/m)^{m-1}$, the supremum being attained at $x=m$ if $m>1$ and approached as $x\to1$ if
+$m=1$. For $x_0>1$ we have $C_nf_\varepsilon(x_0)\to C_n\delta_1(x_0)$, and as in Section
+\ref{sec:reverse}, $\|C_{n+k}f_\varepsilon\|_\infty\le\sup_\theta\|C_{n+k}\delta_{1+\varepsilon
+\theta}\|_\infty\le\|C_{n+k}\delta_1\|_\infty$. Hence the ratio for $f_\varepsilon$ has
+$\liminf$ at least $((n-1)/n)^{n-1}/((n+k-1)/(n+k))^{n+k-1}=L(n,k)$.
+
+\emph{The case $0<n<1$.} Here $\|C_nf_\varepsilon\|_\infty\ge
+C_nf_\varepsilon(1+\varepsilon)=(1+\varepsilon)^{-n}\varepsilon^{n-1}\to\infty$. The bounds in
+the proof of \eqref{eq:Hm} give $\|C_{n+k}f_\varepsilon\|_\infty\le c$ if $n+k\ge1$ and
+$\|C_{n+k}f_\varepsilon\|_\infty\le c\,\varepsilon^{n+k-1}$ if $n+k<1$, so the ratio is at
+least a constant times $\varepsilon^{n-1}$ or $\varepsilon^{-k}$, respectively.
+\end{proof}
+
+\section{Verification}\label{sec:verify}
+
+All statements were checked independently of the proofs, in five layers; the code is in the
+public repository \url{https://github.com/lluiseriksson/cesaro-inclusion-norms-sharp} (MIT
+license) and runs in continuous integration.
+\begin{enumerate}
+\item \emph{Exact arithmetic} (Python fractions and Arb balls \cite{Arb}, no floating point,
+enforced by a syntax tree audit). Lemma \ref{lem:beta} for all integers
+$1\le\alpha,\kappa\le12$ on a grid of $u$; the identity
+$B(a,c)/B(a+b,c)=B(a,b)/B(a+c,b)$; the semigroup law
+$C(n,k_1,p)C(n+k_1,k_2,p)=C(n,k_1+k_2,p)$ and its Copson analogue; agreement with Theorems 2.2
+to 2.5 of \cite{BSML}; Remark \ref{rem:misprint}; the inequalities \eqref{eq:reverse} and their
+Copson analogues, computed exactly by piecewise polynomial integration for 395 random
+atomic measures $f=\sum g_i\delta_{s_i}$, with equality for one atom and strict inequality
+for two or more atoms; the Minkowski step \eqref{eq:step1}; the approach to the constant for
+two merging atoms; and, in interval arithmetic for non integer parameters, the Beta and Gamma
+identities, the forward constant, the semigroup law, $C^{*}=C_1$, and the limit in Theorem
+\ref{thm:infty}.
+\item \emph{50 digit quadrature} (mpmath). Lemma \ref{lem:beta} and \eqref{eq:subord} for real
+parameters; Theorems \ref{thm:reverse} and \ref{thm:copson} for real $n,k,p$ and several
+weights, including $n<1$; the sharpness sequence $f_\varepsilon$; the blow up for
+$n\le1/p'$; Theorem \ref{thm:forward}; the two sided bounds and the monotone convergence
+$N_m\uparrow N_\infty$ of Theorem \ref{thm:laplace}; Theorem \ref{thm:infty}.
+\item \emph{Tests} (run with warnings treated as errors), including adversarial negative
+controls: explicit functions $f$ violate the inequality with the constant
+$C(n,k,p)(1-10^{-6})$, with the printed third formula, and with a wrong Beta exponent.
+\item \emph{Lean 4} (version 4.36.0, core library only, no Mathlib). General proofs of the
+semigroup laws for $C$ and $C^{*}$, of the Beta ratio symmetry and of $B(a,1)=1/a$ for all
+natural parameters, and kernel checked certificates (evaluated by the Lean kernel from an
+independent exact rational engine written in Lean) for Lemma \ref{lem:beta} on a grid, for
+the norms of single atoms, for strict inequality in Theorems \ref{thm:reverse} and
+\ref{thm:copson} for several atomic measures, and for Remark \ref{rem:misprint}. The axioms
+used are among \texttt{propext} and \texttt{Quot.sound}.
+\item \emph{This paper}, compiled without warnings.
+\end{enumerate}
+
+\begin{thebibliography}{10}
+\bibitem{AM} L.~Abadias and P.~J.~Miana, Generalized Ces\`aro operators, fractional finite
+differences and Gamma functions, J.\ Funct.\ Anal.\ 274 (2018), 1424-1465.
+\bibitem{AsMa} S.~V.~Astashkin and L.~Maligranda, Structure of Ces\`aro function spaces,
+Indag.\ Math.\ (N.S.) 20 (2009), 329-379.
+\bibitem{BSML} A.~Ben Said and M.~Monsalve-L\'opez, On sharp constants for infinitely many
+equivalent norms on Ces\`aro function spaces, arXiv:2609.22964 (2026).
+\bibitem{BS} C.~Bennett and R.~Sharpley, Interpolation of Operators, Academic Press, Boston,
+1988.
+\bibitem{BHS} A.~Brown, P.~R.~Halmos and A.~L.~Shields, Ces\`aro operators, Acta Sci.\ Math.\
+(Szeged) 26 (1965), 125-137.
+\bibitem{HLP} G.~H.~Hardy, J.~E.~Littlewood and G.~P\'olya, Inequalities, 2nd ed., Cambridge
+Univ.\ Press, 1952.
+\bibitem{Arb} F.~Johansson, Arb: efficient arbitrary precision midpoint radius interval
+arithmetic, IEEE Trans.\ Comput.\ 66 (2017), 1281-1288.
+\bibitem{LM} K.~Le\'snik and L.~Maligranda, Abstract Ces\`aro spaces. Duality, J.\ Math.\
+Anal.\ Appl.\ 424 (2015), 932-951.
+\bibitem{LL} E.~H.~Lieb and M.~Loss, Analysis, 2nd ed., Grad.\ Stud.\ Math.\ 14, Amer.\ Math.\
+Soc., Providence, RI, 2001.
+\end{thebibliography}
+
+\end{document}
